@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+# This fixture needs its node_modules folder, even if your global ignore file excludes them.
+!tests/fixtures/**/node_modules/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+.skill-inventory-audit/
+baseline.json
+skill-evidence-*/
+skill-audit-*/
+reviews*.json

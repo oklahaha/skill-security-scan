@@ -1,0 +1,13 @@
+{
+  "name": "skill-security-scan",
+  "description": "Skills that check other agent skills before and after installation",
+  "owner": { "name": "oklahaha" },
+  "plugins": [
+    {
+      "name": "skill-security-scan",
+      "description": "Audit agent skills before installation and check the ones already installed",
+      "source": "./skills",
+      "skills": ["./skill-preinstall-audit", "./skill-inventory-audit"]
+    }
+  ]
+}
