@@ -309,15 +309,19 @@ def hide(text):
 
 def hide_argument(before, word):
     """The word if it holds a credential, with that hidden, or None. before is the word in front of it."""
-    start, (name, equals, rest) = "", word.partition("=")
+    readings = [("", before, word)]  # first as the value of the option in front, because a value can contain = as well
+    name, equals, rest = word.partition("=")
     if equals and (re.fullmatch(r"-[\w-]+", name) or (re.fullmatch(r"\w+", name) and WORD.fullmatch(rest))):
-        start, before, word = name + "=", "--" + name.lstrip("-"), rest
-    if word.startswith("-") or not before:
-        return None
-    if OPTION.fullmatch(before) or (before in ("-u", "--user") and LOGIN.match(word)) or (before == "-b" and "=" in word):
-        return start + hide(word)
-    header = HEADER.match(word) if before in ("-H", "--header") else None
-    return header and start + header.group() + hide(word[header.end():])
+        readings.append((name + "=", "--" + name.lstrip("-"), rest))
+    for start, option, value in readings:
+        if not option or value.startswith("-"):
+            continue
+        if OPTION.fullmatch(option) or (option in ("-u", "--user") and LOGIN.match(value)) or (option == "-b" and "=" in value):
+            return start + hide(value)
+        header = HEADER.match(value) if option in ("-H", "--header") else None
+        if header:
+            return start + header.group() + hide(value[header.end():])
+    return None
 
 
 def hide_words(command):

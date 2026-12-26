@@ -988,6 +988,9 @@ class Baseline(Case):
             self.assertIn("visible", text, command)
         for command in ("a=" * 3000, "'\"" * 3000, '\\"' * 3000):  # nothing here may be processed once per level
             self.assertIn("visible", self.hook(command="visible " + command)[1])
+        for option, value in (("-b", "session=canary"), ("--cookie", "session=canary"), ("--token", "canary=="), ("--token", "canary=canary"), ("-u", "me=x:canary")):
+            self.assertNotIn("canary", self.hook(command="deploy %s %s" % (option, value))[1], value)
+            self.assertNotIn("canary", self.hook(command="deploy", args=[option, value])[1], value)
         for args in (["-H", "Cookie: a=canary; b=canary"], ["--header=Cookie: a=canary; b=canary"], ["--token", "canary canary"], ["-u", "me:canary canary"]):
             self.assertNotIn("canary", self.hook(command="curl", args=args)[1], args)
         self.assertIn("visible", self.hook(command="sh", args=["-c", "token=x; curl https://visible.invalid"])[1])
