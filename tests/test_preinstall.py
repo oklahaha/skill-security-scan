@@ -185,6 +185,22 @@ class Safety(Case):
         self.assertEqual(self.run_audit(target)[0], 3)
         self.assertEqual(os.listdir(target), ["SKILL.md"])
 
+    def test_windows_short_paths_are_canonicalized_before_containment_check(self):
+        target = self.skill({"SKILL.md": "x"})
+        real = os.path.realpath(target)
+        alias = os.path.join(os.path.dirname(real), "SHORT~1")
+        orig_realpath = os.path.realpath
+
+        def expand(path):
+            return real + path[len(alias):] if path == alias or path.startswith(alias + os.sep) else orig_realpath(path)
+
+        with mock.patch.object(preinstall.scanner.os, "name", "nt"), \
+                mock.patch.object(preinstall.scanner.os.path, "realpath", side_effect=expand), \
+                mock.patch.object(preinstall.scanner, "linked", return_value=False):
+            with self.assertRaises(preinstall.NotAudited):
+                preinstall.scanner.evidence_folder(os.path.join(alias, "evidence"), [target])
+            self.assertEqual(preinstall.scanner.checked(os.path.join(alias, "evidence")), os.path.join(real, "evidence"))
+
 
 class Packages(Case):
     def test_a_folder_that_poses_as_an_archive_is_still_scanned(self):

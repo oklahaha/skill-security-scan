@@ -849,7 +849,7 @@ def checked(path):
             current = os.path.realpath(current)
         elif linked(current):
             raise NotAudited("linked path component; supply the approved real folder directly")
-    return current
+    return os.path.realpath(current) if os.name == "nt" else current
 
 
 def within(path, root):
@@ -899,7 +899,7 @@ def load_folder(root, inside=""):
     if inside and any(part in ("", ".", "..") or os.path.splitdrive(part)[0] for part in inside.split("/")):
         return {}
     start = os.path.join(root, *inside.split("/")) if inside else root
-    if not within(start, root) or checked(start) != start or not os.path.exists(start):
+    if not within(start, root) or os.path.normcase(checked(start)) != os.path.normcase(start) or not os.path.exists(start):
         return {}  # nothing there, or "inside" leads out of root by a link or by ".."
     files, total, visited = {}, 0, 0
     if os.path.isfile(start):

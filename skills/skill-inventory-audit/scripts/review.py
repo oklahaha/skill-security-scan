@@ -127,7 +127,7 @@ class Session:
 
     def remove_evidence(self, path):
         folder = scanner.checked(path)
-        if (os.path.dirname(folder) != scanner.checked(tempfile.gettempdir()) or
+        if (os.path.normcase(os.path.dirname(folder)) != os.path.normcase(scanner.checked(tempfile.gettempdir())) or
                 not re.fullmatch(r"skill-evidence-[a-z0-9_]{8}", os.path.basename(folder)) or
                 any(scanner.within(folder, os.path.realpath(root)) for root in self.roots)):
             raise NotAudited("cleanup is limited to the temporary directory from the original audit")
